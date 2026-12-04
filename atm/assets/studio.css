@@ -1,0 +1,48 @@
+:root { color-scheme: dark; }
+body { background: #0b1020; color: #e8edf7; }
+.q-page { background: #0b1020; }
+.app-shell { max-width: 1180px; margin: 0 auto; }
+.panel { background: #121a2b; border: 1px solid #263249; border-radius: 16px; }
+.muted { color: #98a7bf; }
+.note-pill { display: inline-flex; background: #202d43; color: #e7f1ff; padding: 7px 12px; border-radius: 9px; margin: 3px; font-weight: 650; }
+.result-card { background: #172237; border: 1px solid #2a3a55; border-radius: 13px; padding: 14px; }
+.good { color: #7ed7b2; }
+.warn { color: #f5c66c; }
+.bad { color: #f49a9a; }
+.smallcaps { text-transform: uppercase; letter-spacing: .09em; font-size: 11px; color: #8ea0bb; font-weight: 700; }
+.roll {min-width:0}
+.roll-tools {display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
+.roll-tools button,.roll-tools select,.roll-tools input[type=number] {border:1px solid #516783;background:#202d43;border-radius:6px;padding:5px 10px}
+.roll-tools button:disabled {opacity:.5}
+.roll-tools .transport-button {background:#78dfc8;color:#102828;font-weight:700}
+.roll-tools input[type=number] {width:6em}
+.roll-scroll {overflow:auto;margin:12px 0}
+.roll-layout {display:grid;grid-template-columns:60px 1fr}
+.roll-keys {position:sticky;left:0;z-index:2;background:#121a2b}
+.roll-keys button {display:block;width:100%;height:27px;border-bottom:1px solid #506078;background:#e4edf6;color:#152036;font-weight:650}
+.roll-keys .black {background:#273247;color:white}
+.roll-keys .hint {border-left:7px solid #66b5ff}
+.roll-keys .locked {border-left:7px solid #f37b82}
+.roll-keys .permitted {border-left:7px solid #60cf98}
+.pitch-legend {display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem}
+.pitch-legend span::before {content:'●';margin-right:6px}
+.pitch-legend .permitted {color:#78dda4}
+.pitch-legend .locked {color:#ff969d}
+.pitch-legend .hint,.roll-suggestion {color:#8bc7ff}
+.roll-suggestion {display:inline-block;margin-left:10px}
+.ruler {height:24px;display:flex;background:#182236;cursor:crosshair}
+.ruler span {flex:1;border-left:1px solid #627187;padding-left:4px;font-size:11px}
+.roll-surface {position:relative;touch-action:none;user-select:none;cursor:crosshair;
+background:repeating-linear-gradient(90deg,#506178 0px,#506178 1px,transparent 1px,transparent var(--beat)),repeating-linear-gradient(90deg,#2d3b50 0px,#2d3b50 1px,transparent 1px,transparent var(--division)),#182236}
+.roll-lane {height:27px;border-bottom:1px solid #354056}
+.roll-lane.hint {background:#3c96ed60}
+.roll-lane.permitted {background:#36ad673e}
+.roll-lane.locked {background:#c4414c45;cursor:not-allowed}
+.roll-note {position:absolute;height:calc(100% / 12 - 2px);min-width:3px;background:#68cfb4;color:#102828;border-radius:4px;overflow:hidden;cursor:grab;font-weight:700;padding-left:2px}
+.roll-note i {position:absolute;right:0;top:0;bottom:0;width:min(35%,10px);border-right:3px solid #225b52;cursor:ew-resize}
+.roll-note.selected {outline:2px solid #ffd181;z-index:1}
+.roll-note.ghost {pointer-events:none;background:#ffe0a3;z-index:2}
+.mark,.playhead {pointer-events:none;position:absolute;inset-block:0;border-left:1px dashed #ffdaa0}
+.playhead {border-left:2px solid white;z-index:3}
+.roll-guide {background:#182539;border-left:3px solid #53c6b5;padding:10px 14px}
+.roll-guide small {color:#afbdd2}
