@@ -14,6 +14,8 @@ body { background: #0b1020; color: #e8edf7; }
 .roll-tools {display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}
 .roll-tools button,.roll-tools select,.roll-tools input[type=number] {border:1px solid #516783;background:#202d43;border-radius:6px;padding:5px 10px}
 .roll-tools button:disabled {opacity:.5}
+.roll-tools button[aria-pressed=true] {border-color:#8bc7ff;background:#264c71;color:white}
+.roll-guide button.roll-suggestion {border:1px solid #5483a8;border-radius:5px;padding:2px 8px}
 .roll-tools .transport-button {background:#78dfc8;color:#102828;font-weight:700}
 .roll-tools input[type=number] {width:6em}
 .roll-scroll {overflow:auto;margin:12px 0}

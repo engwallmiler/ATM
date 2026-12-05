@@ -90,6 +90,12 @@ def studio():
             scale_select.value = scale
 
         roll.on("tonality", set_roll_tonality)
+        def set_composition_mode(event) -> None:
+            mode = event.args.get("mode")
+            if mode in ("melody", "chord", "harmony"):
+                mode_select.value = mode
+
+        roll.on("composition_mode", set_composition_mode)
         spelling_select.on_value_change(update_roll_spelling)
         roll.on("load_notes", load_roll)
         roll.on("analyze_roll", analyze_roll)

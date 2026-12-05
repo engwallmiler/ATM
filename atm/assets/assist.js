@@ -54,7 +54,7 @@ function matchChord(group, shapes, scale) {
 
 export function assist(notes, position, boundaries, settings) {
   const {root,scale,scales,chords,names,mode}=settings;
-  const groups=chordGroups(notes,boundaries,settings.onsetWindow);
+  const groups=chordGroups(notes,boundaries,mode==='melody' ? 0 : settings.onsetWindow);
   const group=groups.filter(g=>g.start<=position+0.000001).at(-1);
   const active=group && !boundaries.some(t=>t>group.start && t<=position) ? group : null;
   const heard=notes.filter(n=>n.start<=position || (mode!=='melody' && active?.notes.includes(n))).sort(byTime);

@@ -15,9 +15,13 @@ function quantized(note, step, beats) {
 
 export default {
   props:{names:Array,scales:Object,chords:Array,mode:String,root:Number,scale:String},
-  emits:['load_notes','analyze_roll','tonality'],
+  emits:['load_notes','analyze_roll','tonality','composition_mode'],
   template:`<section class="roll panel w-full p-4">
     <h2 class="text-lg font-bold">Piano roll · Criação assistida</h2>
+    <div class="roll-tools" role="group" aria-label="Intenção de composição">
+      <strong>Estou criando</strong>
+      <button v-for="(title,id) in modes" :aria-pressed="mode===id" @click="$emit('composition_mode',{mode:id})">{{title}}</button>
+    </div>
     <p class="muted">Arraste para desenhar, mover ou ajustar a borda direita da nota. Role sobre a grade para percorrer as oitavas. Com a grade em foco, Espaço toca ou para e Delete exclui a seleção.</p>
     <div class="roll-tools">
       <label>Oitava FL <select v-model.number="octave"><option v-for="o in octaves" :value="o">{{o}}</option></select></label>
@@ -67,11 +71,14 @@ export default {
     </div>
     <div class="roll-guide">
       <span>{{guide.context}}</span>
-      <div>{{guide.detail}} <strong v-for="p in guide.hints" class="roll-suggestion">{{names[p]}} {{guide.reasons[p] || ''}}</strong></div>
+      <div>{{guide.detail}}
+        <button v-for="p in guide.hints" class="roll-suggestion" :title="'Inserir '+names[p]" @click="insertHint(p)">{{names[p]}} {{guide.reasons[p] || ''}}</button>
+      </div>
       <small>As pistas destacadas sugerem alturas. Clique na régua para escolher o ponto de criação.</small>
-      <div v-if="mode!=='melody'" class="roll-tools">
-        <button :disabled="!guide.group" @click="finishChord">Concluir acorde</button>
-        <template v-if="guide.next.length"><span>Inserir próximo acorde</span>
+      <div class="roll-tools">
+        <button :disabled="!guide.group" @click="finishChord">{{mode==='melody' ? 'Concluir nota' : 'Concluir acorde'}} · avançar ao próximo tempo</button>
+        <span>Compasso {{Math.floor(position/4)+1}} · tempo {{Number((position%4+1).toFixed(2))}}</span>
+        <template v-if="mode!=='melody' && guide.next.length"><span>Inserir próximo acorde</span>
         <button v-for="c in guide.next" @click="insertChord(c)">{{c.degree}} · {{c.name}} · {{c.action}}</button></template>
       </div>
       <div v-if="mode!=='melody' && guide.history.length">Progressão: {{guide.history.join(' → ')}}</div>
@@ -86,6 +93,7 @@ export default {
   data() {
     return {notes:[],boundaries:[],position:0,selected:null,draft:null,bars:1,bpm:128,loop:false,playing:false,
       base:60,octaves:Array.from({length:11},(_,i)=>i-1),localRoot:this.root,localScale:this.scale,
+      modes:{melody:'Melodia',chord:'Acorde',harmony:'Harmonia / progressão'},
       division:16,rhythm:'straight',zoom:1,magnet:false,message:''};
   },
   watch:{
@@ -243,9 +251,24 @@ export default {
     remove(){this.stop();this.notes=this.notes.filter(n=>n.id!==this.selected);this.selected=null;},
     finishChord(){
       const g=this.guide.group;if(!g)return;
-      this.stop();this.position=g.end;
-      if(!this.boundaries.includes(g.end))this.boundaries.push(g.end);
-      this.expand(g.end+0.25);this.selected=null;
+      this.stop();this.position=Math.ceil(g.end-1e-9);
+      if(!this.boundaries.includes(this.position))this.boundaries.push(this.position);
+      this.expand(this.position+this.step);this.selected=null;
+    },
+    insertHint(pc){
+      if(!this.allowed(pc))return;
+      const group=this.guide.group;
+      const stacking=this.mode!=='melody' && group;
+      const start=stacking ? group.start : this.mode==='melody' && group ? group.end : this.position;
+      const length=stacking ? group.end-group.start : this.step;
+      const anchor=stacking ? Math.min(...group.notes.map(n=>n.pitch)) : this.base;
+      let pitch=anchor+pitchClass(pc-anchor);
+      if(pitch>119)pitch-=12;
+      this.stop();this.expand(start+length);
+      const note={id:++this.serial,start,length,pitch};
+      this.notes.push(note);this.selected=note.id;this.position=start;
+      if(!this.pitches.includes(pitch))this.octave=Math.floor(pitch/12);
+      this.preview(pitch);
     },
     insertChord(chord){
       if(chord.tones.some(p=>!this.allowed(p))){this.message='O acorde contém notas fora da escala manual.';return;}

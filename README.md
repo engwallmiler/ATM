@@ -17,7 +17,7 @@ Estúdio em Python + NiceGUI para compor no piano roll e analisar acordes e melo
 
 ## Compor na grade
 
-Escolha **Melodia**, **Acorde** ou **Harmonia (progressão)**. Em **Contexto musical**, selecione a tônica e o tipo de escala ou deixe cada opção em detecção automática. O destaque nas pistas indica as alturas sugeridas na posição selecionada.
+No topo do piano roll, indique em **Estou criando** se o material é **Melodia**, **Acorde** ou **Harmonia / progressão**. Clique em uma nota sugerida para inseri-la. Em Acorde, ela completa o ataque atual. Após concluir, ela inicia o próximo grupo na posição marcada. Em **Contexto musical**, selecione a tônica e o tipo de escala ou deixe cada opção em detecção automática. O destaque nas pistas indica as alturas sugeridas na posição selecionada.
 
 Segure uma tecla para ouvir e solte para interromper. Na pista, arraste sobre um espaço vazio para desenhar, pelo corpo da nota para mover ou pela borda direita para redimensionar. Os campos da seleção permitem digitar o início e a duração em tempos, contados a partir de zero. **+ Compasso** estende a grade em quatro tempos. **▶ Tocar composição** reproduz todas as oitavas, do início ao fim da grade, no BPM escolhido. Com a grade em foco, Espaço toca ou para. Role o mouse sobre as pistas para subir ou descer pelo teclado. Selecione uma nota e pressione Delete para excluí-la.
 
@@ -27,7 +27,7 @@ Escolha uma **Divisão** entre 1/2 e 1/64, em ritmo reto ou em tercinas. Uma ter
 
 No modo manual, o vermelho identifica alturas bloqueadas, o verde indica notas disponíveis e o azul destaca recomendações entre as disponíveis. Em **Compor por graus**, cada botão insere um acorde da escala. Em Dó maior, experimente **ii (Dm) → V (G) → I (C)** para ouvir preparação, tensão e resolução. Ao desenhar um acorde, o editor sugere os sons ausentes da tríade antes das extensões.
 
-Nos modos Acorde e Harmonia, notas com ataques próximos (até 0,12 tempo do primeiro ataque) formam um grupo. Ao iniciar outro grupo, as sugestões passam ao novo acorde. **Concluir acorde** avança para o fim do grupo. Clique em um acorde sugerido para inserir suas vozes na progressão. Clique na régua ou em uma nota para voltar a um grupo anterior.
+Nos modos Acorde e Harmonia, notas com ataques próximos (até 0,12 tempo do primeiro ataque) formam um grupo. Ao iniciar outro grupo, as sugestões passam ao novo acorde. **Concluir acorde** avança ao primeiro tempo inteiro a partir do fim do grupo. Em Melodia, **Concluir nota** faz o mesmo para a nota atual. Clique em um acorde sugerido para inserir suas vozes na progressão. Clique na régua ou em uma nota para voltar a um grupo anterior.
 
 **Carregar notas do campo** substitui a grade pelo material digitado. **Analisar melodia** usa a ordem dos ataques. **Analisar acorde atual** envia apenas o grupo selecionado à análise detalhada.
 
@@ -79,4 +79,5 @@ O parser adota a nomenclatura do FL Studio: `C5` corresponde ao MIDI 60. As nota
 - `atm/theory.py` contém o catálogo de escalas e acordes e o motor de análise em Python.
 - `atm/page.py`, `atm/editor.py` e `atm/results.py` montam a página, conectam o editor ao NiceGUI e apresentam a análise detalhada.
 - `atm/assets/piano_roll.js` controla a edição. `assist.js` calcula sugestões a partir dos catálogos enviados pelo Python. `audio.js` cuida da síntese e do agendamento de notas pelo relógio de áudio do navegador.
+
 

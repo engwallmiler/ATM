@@ -13,29 +13,59 @@
   }
 
   tone(pitch,start,duration=null) {
-    const ctx=this.context, osc=ctx.createOscillator(), gain=ctx.createGain();
-    osc.type='triangle';
-    osc.frequency.value=440 * 2 ** ((pitch-69)/12);
-    gain.gain.setValueAtTime(0,start);
-    gain.gain.linearRampToValueAtTime(0.23,start+Math.min((duration ?? 1)/2,0.008));
-    if (duration!==null) {
-      gain.gain.setValueAtTime(0.23,start+Math.max(duration/2,duration-0.035));
-      gain.gain.exponentialRampToValueAtTime(0.001,start+duration);
-    }
-    osc.connect(gain).connect(this.output);
-    this.voices.add(osc);
-    osc.onended=()=>{ this.voices.delete(osc); osc.disconnect(); gain.disconnect(); };
-    osc.start(start);
-    if (duration!==null) osc.stop(start+duration);
-    return () => {
-      const now=ctx.currentTime;
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setTargetAtTime(0.001,now,0.008);
-      osc.stop(now+0.04);
+    const ctx=this.context;
+    const frequency=440 * 2 ** ((pitch-69)/12);
+    const decay=Math.min(9,Math.max(1.2,4.6 * 2 ** ((60-pitch)/48)));
+    const body=ctx.createGain(), damper=ctx.createGain(), brightness=ctx.createBiquadFilter();
+    brightness.type='lowpass';
+    const ceiling=ctx.sampleRate*0.44;
+    brightness.frequency.setValueAtTime(Math.min(ceiling,frequency*10+1800),start);
+    brightness.frequency.exponentialRampToValueAtTime(Math.min(ceiling,frequency*2.4+500),start+0.65);
+    brightness.Q.value=0.55;
+    body.gain.setValueAtTime(0,start);
+    body.gain.linearRampToValueAtTime(0.16,start+0.005);
+    body.gain.exponentialRampToValueAtTime(0.074,start+0.18);
+    body.gain.exponentialRampToValueAtTime(0.0001,start+decay);
+    brightness.connect(body).connect(damper).connect(this.output);
+
+    // Two unison strings beat slowly. A short, slightly inharmonic strike
+    // adds the hammer attack, then leaves the darker sustained strings.
+    this.stringWave ??= ctx.createPeriodicWave(new Float32Array(9),
+      Float32Array.from([0,1,0.48,0.30,0.16,0.11,0.08,0.04,0.025]));
+    const strings=[-1.6,1.6].map(cents=>{
+      const string=ctx.createOscillator();
+      string.setPeriodicWave(this.stringWave);
+      string.frequency.value=frequency;
+      string.detune.value=cents;
+      string.connect(brightness);
+      return string;
+    });
+    const hammer=ctx.createOscillator(), impact=ctx.createGain();
+    hammer.frequency.value=Math.min(ceiling,frequency*3.015);
+    impact.gain.setValueAtTime(0,start);
+    impact.gain.linearRampToValueAtTime(0.045,start+0.002);
+    impact.gain.exponentialRampToValueAtTime(0.0001,start+0.065);
+    hammer.connect(impact).connect(damper);
+    hammer.start(start);hammer.stop(start+0.07);
+    const naturalEnd=start+decay+0.02;
+    for(const string of strings){string.start(start);string.stop(naturalEnd);}
+
+    const release=(at=ctx.currentTime)=>{
+      if(!this.voices.has(release))return;
+      damper.gain.cancelScheduledValues(at);
+      damper.gain.setTargetAtTime(0,at,0.028);
+      for(const string of strings)string.stop(Math.min(naturalEnd,at+0.16));
     };
+    this.voices.add(release);
+    strings[1].onended=()=>{
+      this.voices.delete(release);
+      for(const node of [...strings,hammer,impact,brightness,body,damper])node.disconnect();
+    };
+    if(duration!==null)release(start+duration);
+    return release;
   }
 
-  silence() { for (const voice of this.voices) voice.stop(); }
+  silence() { for (const release of this.voices) release(); }
   close() { this.silence(); this.context?.close(); }
 }
 
@@ -64,3 +94,4 @@ export function transport(ctx, instrument, notes, beats, bpm, repeating, draw, d
   frame=requestAnimationFrame(paint);
   return ()=>{ clearInterval(timer); cancelAnimationFrame(frame); instrument.silence(); };
 }
+
