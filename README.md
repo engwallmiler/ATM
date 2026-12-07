@@ -17,6 +17,16 @@ Estúdio em Python + NiceGUI para compor no piano roll e analisar acordes e melo
 
 ## Compor na grade
 
+### Arranjo em canais
+
+1. No primeiro canal, escolha **Acorde** ou **Harmonia / progressão** e monte a sequência. Clique em **+ Canal de melodia** para abrir outro piano roll na mesma linha do tempo. Os botões dos canais alternam a edição e preservam as notas de cada um durante a sessão.
+2. Em **Seguir acorde de**, escolha o canal harmônico de referência. A melodia considera as notas que soam no instante de cada ataque. Nos silêncios da harmonia, vale o contexto tonal. **Somente escala** libera a criação de notas de passagem.
+3. **Tocar composição** reproduz o arranjo. Ative **Solo** nos canais que deseja ouvir, inclusive durante a reprodução. O **Metrônomo** marca os quatro tempos, com um clique mais agudo no início do compasso. Ele também funciona com a grade vazia.
+4. Clique na régua para escolher um compasso e em **Duplicar compasso no fim** para copiar o trecho de todos os canais. Use **Desfazer** ou **Refazer** para revisar edições. Com a grade em foco, Ctrl+Z desfaz e Ctrl+Shift+Z ou Ctrl+Y refaz.
+5. Selecione uma nota para ajustar sua **Velocity** de 1 a 127. **Exportar MIDI** gera um arquivo MIDI tipo 1, com andamento, compasso 4/4 e uma faixa por canal. O arquivo inclui todos os canais musicais, independentemente do Solo. O metrônomo e o kick guia servem à escuta no editor.
+
+A régua superior numera os compassos. Em 4/4, cada compasso tem quatro tempos. A subdivisão determina o espaçamento para editar notas. Ative **Kick guia** para ouvir os quatro pulsos por compasso, inclusive com a grade vazia.
+
 No topo do piano roll, indique em **Estou criando** se o material é **Melodia**, **Acorde** ou **Harmonia / progressão**. Clique em uma nota sugerida para inseri-la. Em Acorde, ela completa o ataque atual. Após concluir, ela inicia o próximo grupo na posição marcada. Em **Contexto musical**, selecione a tônica e o tipo de escala ou deixe cada opção em detecção automática. O destaque nas pistas indica as alturas sugeridas na posição selecionada.
 
 Segure uma tecla para ouvir e solte para interromper. Na pista, arraste sobre um espaço vazio para desenhar, pelo corpo da nota para mover ou pela borda direita para redimensionar. Os campos da seleção permitem digitar o início e a duração em tempos, contados a partir de zero. **+ Compasso** estende a grade em quatro tempos. **▶ Tocar composição** reproduz todas as oitavas, do início ao fim da grade, no BPM escolhido. Com a grade em foco, Espaço toca ou para. Role o mouse sobre as pistas para subir ou descer pelo teclado. Selecione uma nota e pressione Delete para excluí-la.
@@ -79,5 +89,6 @@ O parser adota a nomenclatura do FL Studio: `C5` corresponde ao MIDI 60. As nota
 - `atm/theory.py` contém o catálogo de escalas e acordes e o motor de análise em Python.
 - `atm/page.py`, `atm/editor.py` e `atm/results.py` montam a página, conectam o editor ao NiceGUI e apresentam a análise detalhada.
 - `atm/assets/piano_roll.js` controla a edição. `assist.js` calcula sugestões a partir dos catálogos enviados pelo Python. `audio.js` cuida da síntese e do agendamento de notas pelo relógio de áudio do navegador.
+
 
 

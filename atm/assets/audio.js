@@ -1,5 +1,5 @@
 ﻿export class Instrument {
-  constructor() { this.voices=new Set(); }
+  constructor() { this.voices=new Set(); this.buses=new Map(); }
 
   async unlock() {
     const Context=window.AudioContext || window.webkitAudioContext;
@@ -12,7 +12,19 @@
     return this.context;
   }
 
-  tone(pitch,start,duration=null) {
+  mix(tracks) {
+    if(!this.context)return;
+    const solo=tracks.some(t=>t.solo);
+    for(const track of tracks){
+      if(!this.buses.has(track.id)){
+        const bus=this.context.createGain();
+        bus.connect(this.output);this.buses.set(track.id,bus);
+      }
+      this.buses.get(track.id).gain.setTargetAtTime(Number(!solo || track.solo),this.context.currentTime,0.005);
+    }
+  }
+
+  tone(pitch,start,duration=null,velocity=88,trackId=null) {
     const ctx=this.context;
     const frequency=440 * 2 ** ((pitch-69)/12);
     const decay=Math.min(9,Math.max(1.2,4.6 * 2 ** ((60-pitch)/48)));
@@ -26,7 +38,9 @@
     body.gain.linearRampToValueAtTime(0.16,start+0.005);
     body.gain.exponentialRampToValueAtTime(0.074,start+0.18);
     body.gain.exponentialRampToValueAtTime(0.0001,start+decay);
-    brightness.connect(body).connect(damper).connect(this.output);
+    const dynamic=ctx.createGain();
+    dynamic.gain.value=(velocity/88)**1.6;
+    brightness.connect(body).connect(damper).connect(dynamic).connect(this.buses.get(trackId) ?? this.output);
 
     // Two unison strings beat slowly. A short, slightly inharmonic strike
     // adds the hammer attack, then leaves the darker sustained strings.
@@ -59,10 +73,29 @@
     this.voices.add(release);
     strings[1].onended=()=>{
       this.voices.delete(release);
-      for(const node of [...strings,hammer,impact,brightness,body,damper])node.disconnect();
+      for(const node of [...strings,hammer,impact,brightness,body,damper,dynamic])node.disconnect();
     };
     if(duration!==null)release(start+duration);
     return release;
+  }
+
+  kick(start,accent) {
+    this.pulse(start,accent,false);
+  }
+
+  pulse(start,accent,click) {
+    const ctx=this.context, osc=ctx.createOscillator(), gain=ctx.createGain();
+    const length=click ? 0.04 : 0.17;
+    osc.frequency.setValueAtTime(click ? (accent ? 1650 : 1100) : 145,start);
+    if(!click)osc.frequency.exponentialRampToValueAtTime(49,start+0.065);
+    gain.gain.setValueAtTime(0,start);
+    gain.gain.linearRampToValueAtTime(accent ? 0.32 : 0.25,start+0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001,start+length);
+    osc.connect(gain).connect(this.output);
+    const release=()=>osc.stop();
+    this.voices.add(release);
+    osc.onended=()=>{this.voices.delete(release);osc.disconnect();gain.disconnect();};
+    osc.start(start);osc.stop(start+length+0.01);
   }
 
   silence() { for (const release of this.voices) release(); }
@@ -70,15 +103,23 @@
 }
 
 // Schedule against the audio clock. The visual playhead never drives timing.
-export function transport(ctx, instrument, notes, beats, bpm, repeating, draw, done) {
+export function transport(ctx, instrument, notes, beats, bpm, repeating, draw, done, kickGuide=false,metronome=false) {
   const unit=60/bpm, origin=ctx.currentTime+0.04, cycle=beats*unit;
   let index=0, lap=0, frame;
+  const events=kickGuide || metronome ? [...notes,...Array.from({length:beats},(_,start)=>({start,pulse:true}))]
+    .sort((a,b)=>a.start-b.start) : notes;
   function schedule() {
-    while ((lap===0 || repeating()) && origin+lap*cycle+notes[index].start*unit <= ctx.currentTime+0.12) {
-      const note=notes[index], time=origin+lap*cycle+note.start*unit;
-      if (time+note.length*unit>ctx.currentTime)
-        instrument.tone(note.pitch,Math.max(time,ctx.currentTime),time+note.length*unit-Math.max(time,ctx.currentTime));
-      if (++index===notes.length) { index=0; lap++; }
+    while ((lap===0 || repeating()) && origin+lap*cycle+events[index].start*unit <= ctx.currentTime+0.12) {
+      const note=events[index], time=origin+lap*cycle+note.start*unit;
+      if (note.pulse) {
+        if(time>=ctx.currentTime-0.02){
+          const at=Math.max(time,ctx.currentTime),accent=note.start%4===0;
+          if(kickGuide)instrument.kick(at,accent);
+          if(metronome)instrument.pulse(at,accent,true);
+        }
+      } else if (time+note.length*unit>ctx.currentTime)
+        instrument.tone(note.pitch,Math.max(time,ctx.currentTime),time+note.length*unit-Math.max(time,ctx.currentTime),note.velocity,note.trackId);
+      if (++index===events.length) { index=0; lap++; }
     }
   }
   let lastLap=0;

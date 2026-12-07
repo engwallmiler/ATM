@@ -32,10 +32,26 @@ body { background: #0b1020; color: #e8edf7; }
 .pitch-legend .locked {color:#ff969d}
 .pitch-legend .hint,.roll-suggestion {color:#8bc7ff}
 .roll-suggestion {display:inline-block;margin-left:10px}
-.ruler {height:24px;display:flex;background:#182236;cursor:crosshair}
-.ruler span {flex:1;border-left:1px solid #627187;padding-left:4px;font-size:11px}
+.roll-help {color:#afbdd2;font-size:.85rem}
+.roll-help summary {cursor:pointer;width:fit-content}
+.roll-channels {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0 8px}
+.channel-strip {display:flex;border:1px solid #516783;border-radius:6px;overflow:hidden}
+.roll-channels button {background:#202d43;color:#dce7f4;padding:5px 10px}
+.channel-strip button+button {border-left:1px solid #516783}
+.channel-strip button[aria-pressed=true] {background:#325474;color:white}
+.channel-strip button+button[aria-pressed=true] {background:#f2cb75;color:#1c2330}
+.ruler {height:44px;display:flex;background:#182236;cursor:crosshair;user-select:none}
+.ruler-key {flex-direction:column;align-items:center;cursor:default}
+.ruler b {display:block;height:24px;line-height:24px;font-size:13px}
+.ruler small,.ruler-pulses span {font-size:11px;line-height:20px}
+.ruler-bar {flex:1;min-width:0;box-shadow:inset 2px 0 #a4bdd5}
+.ruler-bar:nth-child(even) {background:#25334a}
+.ruler-bar b {padding-left:8px}
+.ruler-pulses {display:grid;grid-template-columns:repeat(4,1fr);color:#b4c3d6}
+.ruler-pulses span {border-left:1px solid #627187;padding-left:6px}
+.ruler-pulses .current {box-shadow:inset 0 -2px #78dfc8;color:white;background:#273b48}
 .roll-surface {position:relative;touch-action:none;user-select:none;cursor:crosshair;
-background:repeating-linear-gradient(90deg,#506178 0px,#506178 1px,transparent 1px,transparent var(--beat)),repeating-linear-gradient(90deg,#2d3b50 0px,#2d3b50 1px,transparent 1px,transparent var(--division)),#182236}
+background:repeating-linear-gradient(90deg,#a4bdd5 0px,#a4bdd5 2px,transparent 2px,transparent var(--bar)),repeating-linear-gradient(90deg,#62758d 0px,#62758d 1px,transparent 1px,transparent var(--beat)),repeating-linear-gradient(90deg,#2d3b50 0px,#2d3b50 1px,transparent 1px,transparent var(--division)),#182236}
 .roll-lane {height:27px;border-bottom:1px solid #354056}
 .roll-lane.hint {background:#3c96ed60}
 .roll-lane.permitted {background:#36ad673e}
@@ -48,3 +64,37 @@ background:repeating-linear-gradient(90deg,#506178 0px,#506178 1px,transparent 1
 .playhead {border-left:2px solid white;z-index:3}
 .roll-guide {background:#182539;border-left:3px solid #53c6b5;padding:10px 14px}
 .roll-guide small {color:#afbdd2}
+.roll-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 16px}
+.roll-heading h2 {margin:0}
+.roll .roll-tools {gap:6px 10px;margin:6px 0}
+.roll-tools label {display:inline-flex;align-items:center;gap:5px;max-width:100%;flex-wrap:wrap}
+.roll-tools select {max-width:100%}
+.roll-channels {margin:8px 0;gap:6px}
+.roll-settings-nav {border-top:1px solid #354056;padding-top:8px}
+.roll-settings-nav button[aria-expanded=true] {background:#29425d;border-color:#86add2}
+.roll-drawer {background:#101929;padding:4px 10px;border-radius:6px}
+.roll-guide {display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin:8px 0;padding:8px 12px}
+.roll-guide .guide-key {font-size:.85rem;color:#bdcee3}
+.roll-guide .roll-tools {margin:0}
+.roll-guide details[open] {flex-basis:100%}
+.roll-guide summary {cursor:pointer;color:#a9cff5}
+.roll-guide details .roll-tools {margin-top:6px}
+.roll .roll-scroll {margin:5px 0 0}
+.roll [role=status] {font-size:.85rem;color:#d6e5f6}
+.analysis-output {max-height:45vh;overflow:auto}
+.roll-command-row {display:flex;align-items:center;justify-content:space-between;gap:2px 12px;flex-wrap:wrap;border-block:1px solid #354056}
+.roll-command-row .roll-settings-nav {border:0;padding:0}
+.roll .roll-guide {display:block}
+.roll-guide .guide-key {float:right;margin-left:12px}
+.roll-guide .roll-tools {margin:5px 0}
+@media(max-width:650px){
+  .roll.panel {padding:10px}
+  .roll-heading {display:block}
+  .roll-heading .roll-tools strong {display:none}
+  .roll .roll-tools,.roll .roll-channels {gap:4px 6px;margin:4px 0}
+  .roll .roll-tools button,.roll .roll-tools select,.roll-channels button {padding:4px 6px;font-size:13px}
+  .roll .roll-guide {font-size:13px;padding:6px 8px}
+  .roll-guide .guide-key {float:none;display:block;margin:0}
+  .roll-guide .action-purpose {display:none}
+  .pitch-legend {gap:8px}
+}

@@ -10,48 +10,51 @@ def studio():
     ui.add_head_html('<link rel="stylesheet" href="/studio-assets/studio.css">')
     ui.colors(primary="#5b8def", secondary="#7f91ad", accent="#53c6b5", dark="#0b1020")
 
-    with ui.column().classes("app-shell w-full px-4 py-6 gap-5"):
-        with ui.row().classes("w-full items-center justify-between"):
-            with ui.column().classes("gap-1"):
-                ui.label("ASSISTENTE DE TEORIA MUSICAL").classes("smallcaps")
-                ui.label("Explore as possibilidades das suas notas.").classes("text-2xl md:text-3xl font-bold")
-                ui.label("Análise harmônica e melódica com explicações para aprender enquanto compõe.").classes("muted")
+    with ui.column().classes("app-shell w-full px-3 py-3 gap-2"):
+        with ui.expansion("Notas digitadas e análise musical", icon="tune").classes("panel w-full") as analysis_panel:
+            with ui.row().classes("w-full items-start gap-5 flex-wrap"):
+                with ui.card().classes("panel flex-1 min-w-[320px] p-4"):
+                    ui.label("1 · Seu material musical").classes("text-lg font-bold")
+                    mode_select = ui.select(
+                        {"melody": "Melodia", "chord": "Acorde", "harmony": "Harmonia (progressão)"},
+                        value="melody", label="Modo de análise").classes("w-full")
+                    notes_input = ui.textarea(
+                        label="Notas no padrão do FL Studio",
+                        placeholder="Ex.: C5, Eb5, G5",
+                        value="C5, Eb5, G5").classes("w-full")
+                    ui.label("Separe as notas por vírgula, espaço ou ponto e vírgula. Ex.: C5, Eb5, G5.").classes("muted text-xs")
+                    with ui.row().classes("w-full items-end gap-2"):
+                        quick_note = ui.select(SHARP_NAMES, value="C", label="Nota").classes("flex-1")
+                        quick_octave = ui.select([str(x) for x in range(0, 9)], value="5", label="Oitava FL").classes("w-24")
+                        spelling_select = ui.select({"#": "Sustenidos (#)", "b": "Bemóis (b)"}, value="#", label="Exibição").classes("w-40")
+                    def add_note_to_input() -> None:
+                        token = f"{quick_note.value}{quick_octave.value}"
+                        current = notes_input.value.strip().strip(",")
+                        notes_input.value = f"{current}, {token}" if current else token
+                    ui.button("Adicionar nota", icon="add", on_click=add_note_to_input).props("outline").classes("w-full")
+                    with ui.row().classes("w-full gap-2"):
+                        ui.button("Exemplo: Cm", on_click=lambda: (setattr(mode_select, "value", "chord"), setattr(notes_input, "value", "C5, Eb5, G5"))).props("flat").classes("flex-1")
+                        ui.button("Exemplo: melodia", on_click=lambda: (setattr(mode_select, "value", "melody"), setattr(notes_input, "value", "C5, D5, Eb5, G5"))).props("flat").classes("flex-1")
+
+                with ui.card().classes("panel flex-1 min-w-[320px] p-4"):
+                    ui.label("2 · Contexto musical").classes("text-lg font-bold")
+                    root_select = ui.select(["Auto"] + SHARP_NAMES, value="Auto", label="Nota fundamental / tônica").classes("w-full")
+                    scale_options = {"auto": "Detectar possibilidades", **{key: value["name"] for key, value in SCALES.items()}}
+                    scale_select = ui.select(scale_options, value="auto", label="Escala").classes("w-full")
+                    mood_select = ui.select(MOODS, value=["Hipnótico", "Melancólico", "Sombrio"],
+                                            multiple=True, label="Sensações desejadas").classes("w-full").props("use-chips")
+                    ui.label("A tônica e a escala são opcionais. Em modo automático, o sistema apresenta hipóteses, não uma tonalidade definitiva.").classes("muted text-xs")
+                    ui.button("Analisar material", icon="psychology", on_click=lambda: run_analysis()).classes("w-full mt-3")
+
+            result_area = ui.column().classes("analysis-output w-full gap-4")
+            with result_area:
+                with ui.card().classes("panel w-full p-5"):
+                    ui.label("O resultado da análise aparecerá aqui.").classes("text-lg font-semibold")
+                    ui.label("Insira um acorde ou uma melodia e selecione Analisar material.").classes("muted")
+
+            ui.label("Observação: nesta versão, a análise considera alturas das notas, não duração, ritmo, velocity ou timbre.").classes("muted text-xs pb-4")
 
         roll = PianoRoll()
-
-        with ui.row().classes("w-full items-start gap-5 flex-wrap"):
-            with ui.card().classes("panel flex-1 min-w-[320px] p-4"):
-                ui.label("1 · Seu material musical").classes("text-lg font-bold")
-                mode_select = ui.select(
-                    {"melody": "Melodia", "chord": "Acorde", "harmony": "Harmonia (progressão)"},
-                    value="melody", label="Modo de análise").classes("w-full")
-                notes_input = ui.textarea(
-                    label="Notas no padrão do FL Studio",
-                    placeholder="Ex.: C5, Eb5, G5",
-                    value="C5, Eb5, G5").classes("w-full")
-                ui.label("Separe as notas por vírgula, espaço ou ponto e vírgula. Ex.: C5, Eb5, G5.").classes("muted text-xs")
-                with ui.row().classes("w-full items-end gap-2"):
-                    quick_note = ui.select(SHARP_NAMES, value="C", label="Nota").classes("flex-1")
-                    quick_octave = ui.select([str(x) for x in range(0, 9)], value="5", label="Oitava FL").classes("w-24")
-                    spelling_select = ui.select({"#": "Sustenidos (#)", "b": "Bemóis (b)"}, value="#", label="Exibição").classes("w-40")
-                def add_note_to_input() -> None:
-                    token = f"{quick_note.value}{quick_octave.value}"
-                    current = notes_input.value.strip().strip(",")
-                    notes_input.value = f"{current}, {token}" if current else token
-                ui.button("Adicionar nota", icon="add", on_click=add_note_to_input).props("outline").classes("w-full")
-                with ui.row().classes("w-full gap-2"):
-                    ui.button("Exemplo: Cm", on_click=lambda: (setattr(mode_select, "value", "chord"), setattr(notes_input, "value", "C5, Eb5, G5"))).props("flat").classes("flex-1")
-                    ui.button("Exemplo: melodia", on_click=lambda: (setattr(mode_select, "value", "melody"), setattr(notes_input, "value", "C5, D5, Eb5, G5"))).props("flat").classes("flex-1")
-
-            with ui.card().classes("panel flex-1 min-w-[320px] p-4"):
-                ui.label("2 · Contexto musical").classes("text-lg font-bold")
-                root_select = ui.select(["Auto"] + SHARP_NAMES, value="Auto", label="Nota fundamental / tônica").classes("w-full")
-                scale_options = {"auto": "Detectar possibilidades", **{key: value["name"] for key, value in SCALES.items()}}
-                scale_select = ui.select(scale_options, value="auto", label="Escala").classes("w-full")
-                mood_select = ui.select(MOODS, value=["Hipnótico", "Melancólico", "Sombrio"],
-                                        multiple=True, label="Sensações desejadas").classes("w-full").props("use-chips")
-                ui.label("A tônica e a escala são opcionais. Em modo automático, o sistema apresenta hipóteses, não uma tonalidade definitiva.").classes("muted text-xs")
-                ui.button("Analisar material", icon="psychology", on_click=lambda: run_analysis()).classes("w-full mt-3")
 
         def load_roll() -> None:
             try:
@@ -100,15 +103,6 @@ def studio():
         roll.on("load_notes", load_roll)
         roll.on("analyze_roll", analyze_roll)
 
-        result_area = ui.column().classes("w-full gap-4")
-        with result_area:
-            with ui.card().classes("panel w-full p-5"):
-                ui.label("O resultado da análise aparecerá aqui.").classes("text-lg font-semibold")
-                ui.label("Insira um acorde ou uma melodia e selecione Analisar material.").classes("muted")
-
-        ui.label("Observação: nesta versão, a análise considera alturas das notas, não duração, ritmo, velocity ou timbre.").classes("muted text-xs pb-4")
-
-
     def run_analysis() -> None:
         try:
             result = analyze_music(
@@ -123,6 +117,7 @@ def studio():
             ui.notify(str(error), type="warning")
             return
         render_results(result_area, result, add_suggested_note)
+        analysis_panel.open()
 
 
     def add_suggested_note(note_text: str) -> None:
